@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.Paint.Views;
 
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -159,6 +160,7 @@ public class PaintColorsListView extends RecyclerListView {
     private final class ColorView extends View {
         private int mColor;
         private float selectProgress;
+        private ValueAnimator selectAnimator;
 
         public ColorView(Context context) {
             super(context);
@@ -189,10 +191,22 @@ public class PaintColorsListView extends RecyclerListView {
         }
 
         public void setSelected(boolean selected, boolean animate) {
+            if (selectAnimator != null) {
+                selectAnimator.cancel();
+                selectAnimator = null;
+            }
+            final float target = selected ? 1f : 0f;
             if (animate) {
-                // TODO: Animate
+                selectAnimator = ValueAnimator.ofFloat(selectProgress, target);
+                selectAnimator.addUpdateListener(animation -> {
+                    selectProgress = (float) animation.getAnimatedValue();
+                    invalidate();
+                });
+                selectAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
+                selectAnimator.setDuration(200);
+                selectAnimator.start();
             } else {
-                selectProgress = selected ? 1f : 0f;
+                selectProgress = target;
                 invalidate();
             }
         }
